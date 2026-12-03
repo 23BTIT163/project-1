@@ -1,5 +1,17 @@
-# Tooling configuration. The project itself is a plain Django app and is not
-# packaged for distribution, so there is no [project] table here.
+[project]
+name = "movie-recommendation-system"
+version = "1.0.0"
+description = "Content-based movie recommender with multi-emotion priority and regional language support."
+requires-python = ">=3.11"
+dependencies = [
+    "Django==6.0.4",
+    "gunicorn==23.0.0",
+    "whitenoise[brotli]==6.11.0",
+    "pandas>=2.3.3",
+    "pyarrow>=22.0.0",
+    "numpy>=2.1",
+    "scipy>=1.14",
+]
 
 [tool.ruff]
 line-length = 120

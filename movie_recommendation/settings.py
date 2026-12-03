@@ -52,6 +52,15 @@ if RENDER_EXTERNAL_HOSTNAME:
     ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
     CSRF_TRUSTED_ORIGINS.append('https://' + RENDER_EXTERNAL_HOSTNAME)
 
+# Vercel deployment support: allow *.vercel.app hosts and CSRF origins.
+VERCEL_URL = os.environ.get('VERCEL_URL')
+if os.environ.get('VERCEL') or VERCEL_URL:
+    ALLOWED_HOSTS.append('.vercel.app')
+    CSRF_TRUSTED_ORIGINS.append('https://*.vercel.app')
+    if VERCEL_URL:
+        ALLOWED_HOSTS.append(VERCEL_URL)
+        CSRF_TRUSTED_ORIGINS.append('https://' + VERCEL_URL)
+
 # Application definition
 INSTALLED_APPS = [
     "django.contrib.auth",
@@ -118,9 +127,14 @@ WSGI_APPLICATION = "movie_recommendation.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": os.environ.get('SQLITE_PATH') or (BASE_DIR / "db.sqlite3"),
+        "NAME": os.environ.get('SQLITE_PATH') or (
+            '/tmp/db.sqlite3' if os.environ.get('VERCEL') else (BASE_DIR / "db.sqlite3")
+        ),
     }
 }
+
+if os.environ.get('VERCEL'):
+    SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
 
 
 # Password validation
